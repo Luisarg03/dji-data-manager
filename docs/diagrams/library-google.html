@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca local y Google Photos · DJI Data Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f3f1ea; --paper-2: #e9e5da; --surface: #fcfbf7;
+      --ink: #181a1c; --muted: #4f585d; --soft: #596367;
+      --accent: #b23a15; --link: #2e5aa8; --rule: rgba(24,26,28,0.12); --rule-solid: #bdb7a9;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Instrument Sans', system-ui, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); min-height: 100vh; padding: 2.5rem 2rem 2rem; }
+    .frame { max-width: 1280px; margin: 0 auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.65rem; }
+    h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 2.8vw, 2.4rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; margin-bottom: 0.55rem; }
+    .subtitle { max-width: 78ch; color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-bottom: 1.5rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    .points { display: grid; grid-template-columns: 1.15fr 1fr 0.95fr; gap: 1rem; margin-top: 1.5rem; }
+    .point { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1.05rem 1.15rem 1.1rem; }
+    .point .tag { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+    .point h2 { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .point p { color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+    .point code { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink); background: var(--paper); padding: 0.08rem 0.28rem; border-radius: 3px; }
+    footer { border-top: 1px solid var(--rule); margin-top: 1.35rem; padding-top: 0.75rem; color: var(--soft); font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.6; }
+    @media (max-width: 900px) { .points { grid-template-columns: 1fr; } }
+    @media print { body { padding: 1rem; } .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Biblioteca · Google Photos (MVP2)</p>
+    <h1>Del DCIM a un álbum mensual</h1>
+    <p class="subtitle">La biblioteca local ordena por año y mes, separa panoramas y conserva los originales. La subida a Google Photos es manual y opt-in; el borrado local llega recién con respaldo verificado.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="library-google-title library-google-desc">
+        <title id="library-google-title">Biblioteca local y Google Photos</title>
+        <desc id="library-google-desc">La copia verificada se guarda en una biblioteca mensual; la subida manual MVP2 usa la API oficial en calidad original, verifica el respaldo y solo entonces permite tag secure-delete en la copia local.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f585d"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b23a15"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="1280" height="720" fill="#f3f1ea"/>
+
+        <!-- Step eyebrows -->
+        <text x="140" y="170" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">01 COPIA</text>
+        <text x="440" y="170" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">02 BIBLIOTECA</text>
+        <text x="760" y="170" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">03 SUBIDA</text>
+        <text x="1040" y="170" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">04 NUBE</text>
+        <text x="1040" y="366" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">05 VERIFICAR</text>
+        <text x="720" y="366" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">06 LIBERAR PC</text>
+
+        <!-- Arrows -->
+        <line x1="240" y1="232" x2="280" y2="232" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="600" y1="232" x2="640" y2="232" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="880" y1="232" x2="920" y2="232" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="1040" y1="268" x2="1040" y2="392" stroke="#4f585d" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <line x1="920" y1="428" x2="840" y2="428" stroke="#b23a15" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- Arrow labels -->
+        <rect x="1048" y="324" width="52" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="1074" y="333" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CONSULTA</text>
+        <rect x="845" y="408" width="70" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="880" y="417" fill="#b23a15" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SI COINCIDE</text>
+
+        <!-- Row 1 nodes -->
+        <rect x="40" y="196" width="200" height="72" rx="6" fill="#f3f1ea"/>
+        <rect x="40" y="196" width="200" height="72" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="140" y="227" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Copia verificada</text>
+        <text x="140" y="245" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">JPG · DNG · MP4</text>
+
+        <rect x="280" y="196" width="320" height="72" rx="6" fill="#f3f1ea"/>
+        <rect x="280" y="196" width="320" height="72" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="440" y="227" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Biblioteca local</text>
+        <text x="440" y="245" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">YYYY-MM/DJI_001 · YYYY-MM-PANORAMA</text>
+
+        <rect x="640" y="196" width="240" height="72" rx="6" fill="#f3f1ea"/>
+        <rect x="640" y="196" width="240" height="72" rx="6" fill="#fcfbf7" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="760" y="227" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Subida manual (MVP2)</text>
+        <text x="760" y="245" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">API oficial · original</text>
+
+        <rect x="920" y="196" width="240" height="72" rx="6" fill="#f3f1ea"/>
+        <rect x="920" y="196" width="240" height="72" rx="6" fill="#fcfbf7" stroke="#2e5aa8" stroke-width="1"/>
+        <text x="1040" y="227" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Google Photos</text>
+        <text x="1040" y="245" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">calidad original · nube</text>
+
+        <!-- Row 2 nodes -->
+        <rect x="600" y="392" width="240" height="72" rx="6" fill="#f3f1ea"/>
+        <rect x="600" y="392" width="240" height="72" rx="6" fill="rgba(178,58,21,0.08)" stroke="#b23a15" stroke-width="1.2"/>
+        <text x="720" y="423" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Tag local (MVP2)</text>
+        <text x="720" y="441" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">solo con respaldo verificado</text>
+
+        <rect x="920" y="392" width="240" height="72" rx="6" fill="#f3f1ea"/>
+        <rect x="920" y="392" width="240" height="72" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="1040" y="423" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Verificar respaldo</text>
+        <text x="1040" y="441" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">existe · READY · hash local</text>
+
+        <text x="40" y="544" fill="#596367" font-size="14" font-style="italic" font-family="'Fraunces', Georgia, serif">LRF no se copia a la biblioteca ni se sube: se limpia solo con su MP4 verificado.</text>
+        <text x="40" y="572" fill="#596367" font-size="14" font-style="italic" font-family="'Fraunces', Georgia, serif">DNG y HEVC 10-bit: validar aceptación en el spike de MVP2 antes de taggear.</text>
+
+        <line x1="40" y1="628" x2="1240" y2="628" stroke="rgba(24,26,28,0.10)" stroke-width="0.8"/>
+        <text x="40" y="648" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEYENDA</text>
+        <line x1="40" y1="672" x2="68" y2="672" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="78" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Flujo local</text>
+        <line x1="200" y1="672" x2="228" y2="672" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="238" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">API Google (MVP2)</text>
+        <line x1="390" y1="672" x2="418" y2="672" stroke="#4f585d" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="428" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Verificación</text>
+        <rect x="530" y="665" width="14" height="14" rx="3" fill="rgba(178,58,21,0.08)" stroke="#b23a15" stroke-width="1.2"/>
+        <text x="554" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Tag solo tras verificar</text>
+      </svg>
+    </div>
+
+    <div class="points">
+      <section class="point">
+        <p class="tag">Biblioteca mensual</p>
+        <h2>Rutas predecibles</h2>
+        <p>Copia normal en <code>OsmoPocket4/YYYY/YYYY-MM/DJI_001/</code>; panoramas aparte en <code>YYYY-MM-PANORAMA/&lt;id&gt;/</code>. <code>DJI_001</code> evita colisiones entre subcarpetas.</p>
+      </section>
+      <section class="point">
+        <p class="tag">Qué se sube</p>
+        <h2>Solo originales</h2>
+        <p>JPG, DNG y MP4 como ítems separados; LRF nunca. Álbum mensual <code>Osmo Pocket 4 · YYYY-MM</code> en Google Photos. DNG y HEVC 10-bit se validan en spike.</p>
+      </section>
+      <section class="point">
+        <p class="tag">Qué se borra</p>
+        <h2>Nube nunca; local solo verificado</h2>
+        <p>La API no borra ítems de Google Photos. La copia local recibe <code>secure-delete</code> solo con respaldo verificado y hash local sin cambios.</p>
+      </section>
+    </div>
+
+    <footer>Fuente: docs/architecture.md · docs/data-model.md · AGENTS.md · crates/core/src/copy.rs</footer>
+  </div>
+</body>
+</html>

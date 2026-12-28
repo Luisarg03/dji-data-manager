@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura del sistema · DJI Data Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f3f1ea; --paper-2: #e9e5da; --surface: #fcfbf7;
+      --ink: #181a1c; --muted: #4f585d; --soft: #596367;
+      --accent: #b23a15; --link: #2e5aa8; --rule: rgba(24,26,28,0.12); --rule-solid: #bdb7a9;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Instrument Sans', system-ui, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); min-height: 100vh; padding: 2.5rem 2rem 2rem; }
+    .frame { max-width: 1280px; margin: 0 auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.65rem; }
+    h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 2.8vw, 2.4rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; margin-bottom: 0.55rem; }
+    .subtitle { max-width: 78ch; color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-bottom: 1.5rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    .points { display: grid; grid-template-columns: 1.15fr 1fr 0.95fr; gap: 1rem; margin-top: 1.5rem; }
+    .point { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1.05rem 1.15rem 1.1rem; }
+    .point .tag { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+    .point h2 { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .point p { color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+    .point code { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink); background: var(--paper); padding: 0.08rem 0.28rem; border-radius: 3px; }
+    footer { border-top: 1px solid var(--rule); margin-top: 1.35rem; padding-top: 0.75rem; color: var(--soft); font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.6; }
+    @media (max-width: 900px) { .points { grid-template-columns: 1fr; } }
+    @media print { body { padding: 1rem; } .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Arquitectura · DJI Data Manager</p>
+    <h1>Todo pasa en tu equipo</h1>
+    <p class="subtitle">La cámara entrega archivos en solo lectura. Rust copia, verifica y decide; SQLite guarda el estado y la biblioteca local conserva los originales. Google Photos es un destino opt-in de MVP2, nunca una fuente de borrado.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">Arquitectura de DJI Data Manager</title>
+        <desc id="architecture-desc">La cámara USB alimenta la app local de escritorio con UI, núcleo Rust y workers de copia, limpieza y subida; el núcleo escribe en SQLite y la copia verificada en la biblioteca local; la subida MVP2 usa la API de Google Photos.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f585d"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b23a15"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="1280" height="720" fill="#f3f1ea"/>
+
+        <!-- Zones drawn before arrows and nodes -->
+        <rect x="40" y="132" width="208" height="180" rx="8" fill="rgba(24,26,28,0.025)" stroke="rgba(24,26,28,0.12)" stroke-width="0.8"/>
+        <rect x="52" y="138" width="78" height="14" rx="2" fill="#f3f1ea"/>
+        <text x="91" y="148" fill="#596367" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">CÁMARA</text>
+
+        <rect x="288" y="100" width="504" height="448" rx="8" fill="rgba(24,26,28,0.025)" stroke="rgba(24,26,28,0.12)" stroke-width="0.8"/>
+        <rect x="300" y="106" width="210" height="14" rx="2" fill="#f3f1ea"/>
+        <text x="405" y="116" fill="#596367" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">APP DE ESCRITORIO · RUST</text>
+
+        <rect x="832" y="100" width="416" height="160" rx="8" fill="rgba(24,26,28,0.025)" stroke="rgba(24,26,28,0.12)" stroke-width="0.8"/>
+        <rect x="844" y="106" width="132" height="14" rx="2" fill="#f3f1ea"/>
+        <text x="910" y="116" fill="#596367" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DATOS LOCALES</text>
+
+        <rect x="832" y="376" width="416" height="164" rx="8" fill="rgba(24,26,28,0.025)" stroke="rgba(24,26,28,0.12)" stroke-width="0.8"/>
+        <rect x="844" y="382" width="168" height="14" rx="2" fill="#f3f1ea"/>
+        <text x="928" y="392" fill="#596367" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">GOOGLE PHOTOS · MVP2</text>
+
+        <!-- Arrows before nodes -->
+        <path d="M 224,224 H 264 Q 272,224 272,232 V 316 Q 272,324 280,324 H 316" fill="none" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="496" y1="196" x2="556" y2="196" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="756" y1="196" x2="856" y2="196" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 496,324 H 1120 Q 1128,324 1128,316 V 228" fill="none" stroke="#b23a15" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <line x1="406" y1="356" x2="406" y2="408" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 756,440 H 796 Q 804,440 804,448 V 468 Q 804,476 812,476 H 880" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- Arrow labels (opaque mask, 8px gap from line) -->
+        <rect x="280" y="262" width="36" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="298" y="271" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DCIM</text>
+        <rect x="505" y="176" width="42" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="526" y="185" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ORDEN</text>
+        <rect x="783" y="176" width="46" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="806" y="185" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GUARDA</text>
+        <rect x="882" y="304" width="36" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="900" y="313" fill="#b23a15" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">COPIA</text>
+        <rect x="414" y="374" width="38" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="433" y="383" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TAGS</text>
+        <rect x="832" y="456" width="28" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="846" y="465" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">API</text>
+
+        <!-- Nodes -->
+        <!-- Camera -->
+        <rect x="64" y="192" width="160" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="64" y="192" width="160" height="64" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="144" y="220" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Cámara USB</text>
+        <text x="144" y="237" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DCIM · solo lectura</text>
+
+        <!-- UI -->
+        <rect x="316" y="164" width="180" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="316" y="164" width="180" height="64" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="406" y="192" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">UI de escritorio</text>
+        <text x="406" y="209" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Tauri · Svelte</text>
+
+        <!-- Core focal -->
+        <rect x="556" y="164" width="200" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="556" y="164" width="200" height="64" rx="6" fill="rgba(178,58,21,0.08)" stroke="#b23a15" stroke-width="1.2"/>
+        <text x="656" y="192" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Core Rust</text>
+        <text x="656" y="209" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">copia · tags · limpieza</text>
+
+        <!-- Copy worker -->
+        <rect x="316" y="292" width="180" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="316" y="292" width="180" height="64" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="406" y="320" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Copia + verificación</text>
+        <text x="406" y="337" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">temporal + BLAKE3</text>
+
+        <!-- Cleanup worker -->
+        <rect x="316" y="408" width="180" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="316" y="408" width="180" height="64" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="406" y="436" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Limpieza de cámara</text>
+        <text x="406" y="453" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">revalida + unlink</text>
+
+        <!-- Upload worker -->
+        <rect x="556" y="408" width="200" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="556" y="408" width="200" height="64" rx="6" fill="#fcfbf7" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="656" y="436" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Subida (MVP2)</text>
+        <text x="656" y="453" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">manual · API oficial</text>
+
+        <!-- SQLite -->
+        <rect x="856" y="164" width="160" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="856" y="164" width="160" height="64" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="936" y="192" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Catálogo SQLite</text>
+        <text x="936" y="209" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tags · auditoría</text>
+
+        <!-- Local library -->
+        <rect x="1048" y="164" width="160" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="1048" y="164" width="160" height="64" rx="6" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="1128" y="192" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Biblioteca local</text>
+        <text x="1128" y="209" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">mensual · BLAKE3</text>
+
+        <!-- Google Photos -->
+        <rect x="880" y="444" width="320" height="64" rx="6" fill="#f3f1ea"/>
+        <rect x="880" y="444" width="320" height="64" rx="6" fill="#fcfbf7" stroke="#2e5aa8" stroke-width="1"/>
+        <text x="1040" y="472" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Google Photos</text>
+        <text x="1040" y="489" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">calidad original · nube (MVP2)</text>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="628" x2="1240" y2="628" stroke="rgba(24,26,28,0.10)" stroke-width="0.8"/>
+        <text x="40" y="648" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEYENDA</text>
+        <line x1="40" y1="672" x2="68" y2="672" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="78" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Flujo local</text>
+        <line x1="200" y1="672" x2="228" y2="672" stroke="#b23a15" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="238" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Copia verificada</text>
+        <line x1="390" y1="672" x2="418" y2="672" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="428" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">API Google (MVP2)</text>
+        <rect x="606" y="665" width="14" height="14" rx="3" fill="rgba(178,58,21,0.08)" stroke="#b23a15" stroke-width="1.2"/>
+        <text x="630" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Punto de control</text>
+        <rect x="786" y="665" width="14" height="14" rx="3" fill="#fcfbf7" stroke="#2e5aa8" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="810" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Pieza MVP2</text>
+      </svg>
+    </div>
+
+    <div class="points">
+      <section class="point">
+        <p class="tag">Regla de oro</p>
+        <h2>Sin tag no hay borrado</h2>
+        <p>Solo el sistema asigna <code>secure-delete</code> a una copia de cámara, y solo después de verificar su copia local. La UI lo muestra como estado de lectura.</p>
+      </section>
+      <section class="point">
+        <p class="tag">En tu equipo</p>
+        <h2>MVP1 no toca la nube</h2>
+        <p>La cámara se lee en solo lectura. Copiar no borra: la limpieza revalida volumen, ruta, tamaño, mtime y BLAKE3 antes de cada <code>unlink</code>.</p>
+      </section>
+      <section class="point">
+        <p class="tag">MVP2</p>
+        <h2>Google Photos es opt-in</h2>
+        <p>La subida es manual y usa la API oficial en calidad original. La nube nunca se borra; el tag local llega recién con respaldo verificado.</p>
+      </section>
+    </div>
+
+    <footer>Fuente: docs/architecture.md · docs/data-model.md · AGENTS.md · identidad visual: paleta de DJI Data Manager.</footer>
+  </div>
+</body>
+</html>

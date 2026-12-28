@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ciclo de borrado seguro · DJI Data Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f3f1ea; --paper-2: #e9e5da; --surface: #fcfbf7;
+      --ink: #181a1c; --muted: #4f585d; --soft: #596367;
+      --accent: #b23a15; --link: #2e5aa8; --rule: rgba(24,26,28,0.12); --rule-solid: #bdb7a9;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Instrument Sans', system-ui, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); min-height: 100vh; padding: 2.5rem 2rem 2rem; }
+    .frame { max-width: 1280px; margin: 0 auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.65rem; }
+    h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 2.8vw, 2.4rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; margin-bottom: 0.55rem; }
+    .subtitle { max-width: 78ch; color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-bottom: 1.5rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    .points { display: grid; grid-template-columns: 1.15fr 1fr 0.95fr; gap: 1rem; margin-top: 1.5rem; }
+    .point { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1.05rem 1.15rem 1.1rem; }
+    .point .tag { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+    .point h2 { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .point p { color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+    .point code { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink); background: var(--paper); padding: 0.08rem 0.28rem; border-radius: 3px; }
+    footer { border-top: 1px solid var(--rule); margin-top: 1.35rem; padding-top: 0.75rem; color: var(--soft); font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.6; }
+    @media (max-width: 900px) { .points { grid-template-columns: 1fr; } }
+    @media print { body { padding: 1rem; } .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Borrado seguro · secure-delete</p>
+    <h1>El tag abre la puerta; la revalidación decide</h1>
+    <p class="subtitle">La limpieza no confía en el estado anterior. Antes de cada unlink vuelve a comprobar volumen, ruta, archivo y respaldo local; cualquier duda deja el borrado pendiente.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="delete-gate-title delete-gate-desc">
+        <title id="delete-gate-title">Ciclo de borrado seguro</title>
+        <desc id="delete-gate-desc">Estados de una copia de cámara: presente sin tag, pendiente de limpiar con tag secure-delete, sigue pendiente si falla la revalidación y borrado verificado solo tras revalidar todo y confirmar el unlink.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f585d"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b23a15"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="1280" height="720" fill="#f3f1ea"/>
+
+        <!-- Transitions -->
+        <line x1="86" y1="252" x2="140" y2="252" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="340" y1="252" x2="460" y2="252" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="680" y1="252" x2="800" y2="252" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="1000" y1="252" x2="1054" y2="252" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="530" y1="288" x2="530" y2="420" stroke="#4f585d" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <line x1="610" y1="420" x2="610" y2="288" stroke="#4f585d" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="85" y="232" width="50" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="110" y="241" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ESCANEO</text>
+        <rect x="374" y="232" width="52" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="400" y="241" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">COPIA OK</text>
+        <rect x="714" y="232" width="52" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="740" y="241" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REVALIDA</text>
+        <rect x="1011" y="232" width="26" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="1024" y="241" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FIN</text>
+        <rect x="538" y="326" width="36" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="556" y="335" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DUDA</text>
+        <rect x="546" y="368" width="56" height="12" rx="2" fill="#f3f1ea"/>
+        <text x="574" y="377" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REINTENTO</text>
+
+        <!-- Start and end dots -->
+        <circle cx="80" cy="252" r="6" fill="#181a1c"/>
+        <circle cx="1065" cy="252" r="8" fill="none" stroke="#181a1c" stroke-width="1.2"/>
+        <circle cx="1065" cy="252" r="4.5" fill="#181a1c"/>
+
+        <!-- States -->
+        <rect x="140" y="216" width="200" height="72" rx="8" fill="#f3f1ea"/>
+        <rect x="140" y="216" width="200" height="72" rx="8" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="240" y="247" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">En cámara</text>
+        <text x="240" y="265" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">present · sin tag</text>
+
+        <rect x="460" y="216" width="220" height="72" rx="8" fill="#f3f1ea"/>
+        <rect x="460" y="216" width="220" height="72" rx="8" fill="rgba(178,58,21,0.08)" stroke="#b23a15" stroke-width="1.2"/>
+        <text x="570" y="247" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Pendiente de limpiar</text>
+        <text x="570" y="265" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tag secure-delete</text>
+
+        <rect x="800" y="216" width="200" height="72" rx="8" fill="#f3f1ea"/>
+        <rect x="800" y="216" width="200" height="72" rx="8" fill="#fcfbf7" stroke="#181a1c" stroke-width="1"/>
+        <text x="900" y="247" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Borrado verificado</text>
+        <text x="900" y="265" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">deleted + evento</text>
+
+        <rect x="460" y="420" width="220" height="72" rx="8" fill="#f3f1ea"/>
+        <rect x="460" y="420" width="220" height="72" rx="8" fill="#e9e5da" stroke="#4f585d" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="570" y="451" fill="#181a1c" font-size="12" font-weight="600" font-family="'Instrument Sans', system-ui, sans-serif" text-anchor="middle">Sigue pendiente</text>
+        <text x="570" y="469" fill="#4f585d" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">desconectada · error · cambio</text>
+
+        <text x="140" y="572" fill="#596367" font-size="14" font-style="italic" font-family="'Fraunces', Georgia, serif">Sin tag no hay borrado: la limpieza solo mira copias de cámara con secure-delete.</text>
+
+        <line x1="40" y1="628" x2="1240" y2="628" stroke="rgba(24,26,28,0.10)" stroke-width="0.8"/>
+        <text x="40" y="648" fill="#4f585d" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEYENDA</text>
+        <line x1="40" y1="672" x2="68" y2="672" stroke="#4f585d" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="78" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Transición válida</text>
+        <line x1="220" y1="672" x2="248" y2="672" stroke="#4f585d" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="258" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Espera o reintento</text>
+        <rect x="410" y="665" width="14" height="14" rx="3" fill="rgba(178,58,21,0.08)" stroke="#b23a15" stroke-width="1.2"/>
+        <text x="434" y="675" fill="#4f585d" font-size="9.5" font-family="'Instrument Sans', system-ui, sans-serif">Estado pendiente</text>
+      </svg>
+    </div>
+
+    <div class="points">
+      <section class="point">
+        <p class="tag">Los estados</p>
+        <h2>Un tag, cuatro pasos</h2>
+        <p><code>En cámara</code> no se toca. La copia verificada agrega <code>secure-delete</code> y queda <code>pendiente</code>; recién tras revalidar y confirmar el <code>unlink</code> pasa a <code>deleted</code>.</p>
+      </section>
+      <section class="point">
+        <p class="tag">Antes de cada unlink</p>
+        <h2>Revalidar todo</h2>
+        <p>Volumen conectado con su identidad, ruta real dentro de <code>DCIM/</code>, estado presente, tag, tamaño y mtime sin cambios, y copia local con BLAKE3 y tamaño releídos.</p>
+      </section>
+      <section class="point">
+        <p class="tag">Si algo falla</p>
+        <h2>No borra: espera</h2>
+        <p>Cámara desconectada, error, symlink o archivo cambiado dejan el objeto pendiente y registran un evento. El worker es idempotente: se puede reintentar sin perder nada.</p>
+      </section>
+    </div>
+
+    <footer>Fuente: crates/core/src/cleanup.rs · docs/data-model.md · AGENTS.md</footer>
+  </div>
+</body>
+</html>
